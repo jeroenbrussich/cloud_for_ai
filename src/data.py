@@ -8,6 +8,7 @@ afbakening voorkomt data leakage.
 """
 
 from pathlib import Path
+from typing import IO
 
 import pandas as pd
 
@@ -63,7 +64,7 @@ def lees_onbalansprijzen(
     )
 
 
-def lees_dagvooruitprijzen(pad: Path) -> pd.Series:
+def lees_dagvooruitprijzen(pad: Path | IO[bytes]) -> pd.Series:
     """Leest de day-ahead prijs per uur en geeft elk kwartier de prijs van zijn uur."""
     ruwe_data = pd.read_csv(pad)
     per_uur = pd.Series(

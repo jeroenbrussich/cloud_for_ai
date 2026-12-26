@@ -24,3 +24,9 @@ voorspelling:
 
 historiek:
   begin: 2019-01-01 # eerste dag die we naspelen, zoals de testjaren in het notebook
+
+ophalen:
+  elia: https://opendata.elia.be/api/explore/v2.1/catalog/datasets
+  ember: https://files.ember-energy.org/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip
+  overlap_dagen: 7 # zo veel dagen halen we opnieuw op, voor verbeterde cijfers
+  wachttijd: 60 # seconden wachten op een antwoord

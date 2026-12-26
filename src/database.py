@@ -90,6 +90,13 @@ def is_leeg(engine: Engine, tabel: Table) -> bool:
         return verbinding.scalar(select(func.count()).select_from(tabel)) == 0
 
 
+def laatste_kwartier(engine: Engine, tabel: Table) -> pd.Timestamp:
+    """Het recentste kwartier in een tabel, in UTC."""
+    with engine.connect() as verbinding:
+        laatste = verbinding.scalar(select(func.max(tabel.c.kwartier)))
+    return pd.Timestamp(laatste, tz="UTC")
+
+
 def bewaar(engine: Engine, tabel: Table, rijen: pd.DataFrame) -> None:
     """Voegt rijen toe, en vervangt de rijen die al bestonden.
 
