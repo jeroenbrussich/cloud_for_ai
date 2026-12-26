@@ -1,0 +1,118 @@
+/* Alle kleuren staan hier bovenaan. Het blauw is hetzelfde als in het notebook. */
+:root {
+  color-scheme: light dark;
+  --achtergrond: #f5f6f8;
+  --kaart: #ffffff;
+  --tekst: #191919;
+  --tekst-zacht: #5c6370;
+  --rand: #e0e3e8;
+  --voorspeld: #257de0;
+  --werkelijk: #191919;
+  --gekozen: #257de0;
+  --gekozen-tekst: #ffffff;
+}
+
+/* dezelfde kleuren, aangepast voor wie een donker scherm gebruikt */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --achtergrond: #14161a;
+    --kaart: #1d2026;
+    --tekst: #f0f1f3;
+    --tekst-zacht: #a3a9b5;
+    --rand: #343943;
+    --voorspeld: #5aa2f0;
+    --werkelijk: #f0f1f3;
+    --gekozen: #5aa2f0;
+    --gekozen-tekst: #14161a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--achtergrond);
+  color: var(--tekst);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+header, main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 0; }
+h1 { margin: 0; font-size: 26px; line-height: 1.25; }
+h2 { margin: 0; font-size: 17px; }
+header p, .toelichting { margin: 4px 0 0; color: var(--tekst-zacht); }
+
+main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding-bottom: 40px; }
+aside, #inhoud { display: grid; gap: 20px; align-content: start; min-width: 0; }
+.kaart { background: var(--kaart); border: 1px solid var(--rand); border-radius: 10px; padding: 18px; min-width: 0; }
+
+/* op een smal scherm komt de kalender boven de grafieken */
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  header, main { padding-left: 14px; padding-right: 14px; }
+}
+
+button, .knop, input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+}
+button, .knop { cursor: pointer; }
+button:hover:enabled, .knop:hover { border-color: var(--gekozen); }
+button:disabled { opacity: 0.35; cursor: default; }
+:focus-visible { outline: 2px solid var(--gekozen); outline-offset: 2px; }
+
+.maandkeuze { display: flex; gap: 6px; }
+.maandkeuze button, .dagtitel button { width: 36px; height: 36px; flex: none; }
+.maandkeuze input { flex: 1; min-width: 0; padding: 0 8px; }
+
+.kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 12px; text-align: center; }
+.kalender span { font-size: 13px; color: var(--tekst-zacht); }
+.kalender button { height: 34px; padding: 0; border-color: transparent; }
+.kalender button[aria-pressed="true"] { background: var(--gekozen); color: var(--gekozen-tekst); font-weight: 600; }
+
+.knoppen { display: flex; gap: 8px; margin-top: 10px; }
+.knop { flex: 1; padding: 8px; text-align: center; text-decoration: none; }
+
+.dagtitel { display: flex; align-items: center; gap: 10px; }
+.dagtitel h2 { flex: 1; text-align: center; font-size: 19px; }
+
+.cijfers { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 16px 0; }
+.cijfers dt { font-size: 14px; color: var(--tekst-zacht); }
+.cijfers dd { margin: 0; font-size: 20px; font-weight: 600; }
+
+.legende { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; color: var(--tekst-zacht); }
+.lijn { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px solid; }
+.lijn.voorspeld { border-color: var(--voorspeld); }
+.lijn.werkelijk { border-color: var(--werkelijk); }
+
+.grafiek { position: relative; margin-top: 8px; }
+.grafiek svg { display: block; width: 100%; overflow: visible; }
+.grafiek text { fill: var(--tekst-zacht); font-size: 12px; }
+.grafiek .raster { stroke: var(--rand); }
+.grafiek .reeks { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.grafiek .voorspeld { stroke: var(--voorspeld); }
+.grafiek .werkelijk { stroke: var(--werkelijk); }
+.grafiek .aanwijzer { stroke: var(--tekst-zacht); visibility: hidden; }
+.grafiek.klikbaar svg { cursor: pointer; }
+
+.tooltip {
+  position: absolute; top: 0; padding: 8px 10px; font-size: 14px; white-space: nowrap;
+  background: var(--kaart); border: 1px solid var(--rand); border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%); pointer-events: none;
+}
+.tooltip strong { display: block; }
+
+.melding { margin: 0; padding: 12px 16px; border: 1px solid var(--rand); border-radius: 8px; background: var(--kaart); }
+.laden { opacity: 0.5; }
+
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--tekst-zacht); }
+.tabelkader { max-height: 320px; overflow: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--rand); }
+th:first-child, td:first-child { text-align: left; }
+th { position: sticky; top: 0; background: var(--kaart); font-weight: 600; }
+
+[hidden] { display: none !important; }

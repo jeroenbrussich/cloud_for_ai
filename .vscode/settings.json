@@ -1,0 +1,7 @@
+{
+    "jupyter.notebookFileRoot": "${workspaceFolder}",
+    "vim.disableExtension": true,
+    "markdownlint.config": {
+        "MD007": { "indent": 4 }
+    }
+}

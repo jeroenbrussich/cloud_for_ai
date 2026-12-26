@@ -1,0 +1,25 @@
+data:
+  verbruik: data/raw/elia_verbruik_2015_heden.csv
+  tijdzone: Europe/Brussels
+  onbalansprijs_oud: data/raw/elia_onbalansprijs_2015_2024-05.csv
+  onbalansprijs_nieuw: data/raw/elia_onbalansprijs_vanaf_2024-05.csv
+  dagvooruitprijs: data/raw/dagvooruit_prijs_belgie.csv
+  historiek: data/processed/historiek.csv.gz # voorspellingen uit het verleden, voor het dashboard
+  onbalanskost: data/processed/onbalanskost.csv # per dag, voor het dashboard
+
+model:
+  pad: models/model.joblib
+  diepte: 6
+  leersnelheid: 0.1
+  max_bomen: 1500
+  stop_na: 50 # stoppen als de fout zoveel bomen lang niet meer daalt
+  seed: 0
+  maximum_mape: 4.5 # in %; een model met een grotere fout bewaren we niet
+
+voorspelling:
+  uur: 8 # de voorspelling gebruikt enkel metingen van vóór dit uur
+  dagen_geldig: 7 # daarna hoort het model opnieuw getraind te zijn
+  aandeel: 0.05 # deel van het Belgische verbruik dat onze leverancier inkoopt
+
+historiek:
+  begin: 2019-01-01 # eerste dag die we naspelen, zoals de testjaren in het notebook

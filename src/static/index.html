@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verbruiksvoorspelling België</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/static/stijl.css">
+  </head>
+  <body>
+    <header>
+      <h1>Elektriciteitsverbruik in België</h1>
+      <p>Wat we de dag ervoor om 08:00 voorspelden, naast wat er echt verbruikt werd.</p>
+    </header>
+
+    <main>
+      <!-- links: een dag kiezen en downloaden -->
+      <aside>
+        <section class="kaart" aria-label="Kalender">
+          <div class="maandkeuze">
+            <button id="vorige-maand" type="button" aria-label="Vorige maand">‹</button>
+            <input id="maandveld" type="month" aria-label="Kies een maand">
+            <button id="volgende-maand" type="button" aria-label="Volgende maand">›</button>
+          </div>
+          <!-- dashboard.js vult de dagen in -->
+          <div id="kalender" class="kalender"></div>
+        </section>
+
+        <section class="kaart">
+          <h2>Deze dag downloaden</h2>
+          <div class="knoppen">
+            <a id="export-csv" class="knop" download>CSV</a>
+            <a id="export-json" class="knop" download>JSON</a>
+          </div>
+        </section>
+      </aside>
+
+      <!-- rechts: de cijfers en de grafieken -->
+      <div id="inhoud">
+        <p id="melding" class="melding" role="status" hidden></p>
+
+        <section class="kaart">
+          <div class="dagtitel">
+            <button id="vorige-dag" type="button" aria-label="Vorige dag">‹</button>
+            <h2 id="dagtitel"></h2>
+            <button id="volgende-dag" type="button" aria-label="Volgende dag">›</button>
+          </div>
+          <dl id="cijfers" class="cijfers"></dl>
+          <p class="toelichting">Onbalanskost: wat onze leverancier meer of minder betaalde dan met een perfecte voorspelling.</p>
+          <div class="legende">
+            <span><i class="lijn voorspeld"></i>voorspeld</span>
+            <span><i class="lijn werkelijk"></i>werkelijk</span>
+          </div>
+          <div id="daggrafiek" class="grafiek"></div>
+          <details>
+            <summary>Toon de cijfers per kwartier</summary>
+            <div class="tabelkader"><table id="dagtabel"></table></div>
+          </details>
+        </section>
+
+        <section class="kaart">
+          <h2 id="maandtitel"></h2>
+          <p class="toelichting">Gemiddeld verbruik per dag. Klik op een dag om ze te openen.</p>
+          <div class="legende">
+            <span><i class="lijn voorspeld"></i>voorspeld</span>
+            <span><i class="lijn werkelijk"></i>werkelijk</span>
+          </div>
+          <div id="maandgrafiek" class="grafiek"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/static/dashboard.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# alles wat de toepassing nodig heeft
+-r requirements.txt
+
+# testen en opmaak
+httpx2==2.18.2
+pytest==9.2.0
+ruff==0.17.8
+
+# het notebook
+ipykernel==7.4.0
+matplotlib==3.11.2
