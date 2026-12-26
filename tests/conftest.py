@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from src import api
+from src import api, database
 from src.config import laad_config
 from src.historiek import bereken_historiek
 from src.train import train_model
@@ -51,13 +51,23 @@ def historiek(verbruik, config) -> pd.DataFrame:
 
 
 @pytest.fixture
-def client(monkeypatch, model, verbruik, historiek, config):
-    """Een client voor de API, met kunstmatige data in plaats van bestanden."""
-    monkeypatch.setattr(api, "laad_config", lambda: config)
+def client(monkeypatch, tmp_path, model, verbruik, historiek, config):
+    """Een client voor de API, met een tijdelijke database vol kunstmatige data."""
+    testconfig = config | {"data": config["data"] | {"database": tmp_path / "test.db"}}
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    engine = database.maak_engine(database.database_url(testconfig))
+    database.bewaar_verbruik(engine, verbruik)
+    database.bewaar_historiek(engine, historiek)
+    database.bewaar_onbalanskost(engine, pd.Series({"2025-01-10": 1234.5}))
+    # de prijzen heeft de API niet nodig, maar een lege tabel zou gevuld worden
+    prijzen = pd.DataFrame(
+        {"overschot": 100.0, "tekort": 100.0, "dagvooruit": 90.0},
+        index=verbruik.index[:4],
+    )
+    database.bewaar_prijzen(engine, prijzen)
+
+    monkeypatch.setattr(api, "laad_config", lambda: testconfig)
     monkeypatch.setattr(api, "laad_model", lambda pad: model)
-    monkeypatch.setattr(api, "laad_verbruik", lambda pad, tijdzone: verbruik)
-    monkeypatch.setattr(api, "laad_historiek", lambda pad, tijdzone: historiek)
-    onbalanskost = pd.Series({"2025-01-10": 1234.5})
-    monkeypatch.setattr(api, "laad_onbalanskost", lambda pad: onbalanskost)
     with TestClient(api.app) as client:
         yield client

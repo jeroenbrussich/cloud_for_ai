@@ -1,12 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.onbalans import (
-    bereken_onbalanskost,
-    bewaar_onbalanskost,
-    laad_onbalanskost,
-    tel_op_per_dag,
-)
+from src.onbalans import bereken_onbalanskost, tel_op_per_dag
 
 INDEX = pd.date_range("2025-01-10", periods=96, freq="15min", tz="Europe/Brussels")
 
@@ -44,12 +39,3 @@ def test_dag_met_een_ontbrekend_kwartier_valt_weg():
 
     assert tel_op_per_dag(volledig).to_dict() == {"2025-01-10": 96.0}
     assert tel_op_per_dag(onvolledig).empty
-
-
-def test_bewaarde_onbalanskost_blijft_gelijk(tmp_path):
-    kost = pd.Series({"2025-01-10": 25.5, "2025-01-11": -3.2}, name="euro")
-    pad = tmp_path / "map" / "onbalanskost.csv"
-
-    bewaar_onbalanskost(kost, pad)
-
-    assert laad_onbalanskost(pad).to_dict() == kost.to_dict()

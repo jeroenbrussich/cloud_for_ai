@@ -21,12 +21,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from src import database
 from src.config import laad_config, projectpad, stel_logging_in
 from src.dashboard import router
-from src.data import begin_van_dag, laad_verbruik
-from src.historiek import laad_historiek
+from src.data import begin_van_dag
 from src.model import laad_model
-from src.onbalans import laad_onbalanskost
 from src.predict import (
     DagAlGekendError,
     Dagvoorspelling,
@@ -34,6 +33,7 @@ from src.predict import (
     OnvoldoendeDataError,
     voorspel_dag,
 )
+from src.vullen import open_database
 
 logger = logging.getLogger(__name__)
 
@@ -80,15 +80,11 @@ async def levensduur(app: FastAPI) -> AsyncIterator[None]:
     # app.state is het geheugen van de toepassing: elk verzoek kan eraan
     app.state.config = config
     app.state.model = laad_model(projectpad(config["model"]["pad"]))
-    app.state.verbruik = laad_verbruik(
-        projectpad(config["data"]["verbruik"]), config["data"]["tijdzone"]
-    )
-    app.state.historiek = laad_historiek(
-        projectpad(config["data"]["historiek"]), config["data"]["tijdzone"]
-    )
-    app.state.onbalanskost = laad_onbalanskost(
-        projectpad(config["data"]["onbalanskost"])
-    )
+    engine = open_database(config)
+    tijdzone = config["data"]["tijdzone"]
+    app.state.verbruik = database.laad_verbruik(engine, tijdzone)
+    app.state.historiek = database.laad_historiek(engine, tijdzone)
+    app.state.onbalanskost = database.laad_onbalanskost(engine)
     logger.info("Model en gegevens geladen")
     # tot hier gebeurt het vóór de start; bij yield begint de server te antwoorden
     yield

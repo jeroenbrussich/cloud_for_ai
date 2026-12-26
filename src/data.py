@@ -1,6 +1,6 @@
-"""Het gemeten verbruik inlezen en afbakenen in de tijd.
+"""De csv-bestanden inlezen en het verbruik afbakenen in de tijd.
 
-Dit is de eerste stap, zowel bij het trainen als bij het voorspellen:
+De csv-bestanden dienen om de database de eerste keer te vullen:
 csv-bestand -> controle -> reeks met het verbruik per kwartier.
 
 Hier staat ook welke metingen gekend zijn op het moment van voorspellen. Die
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.config import projectpad
 from src.schema import VERBRUIK
 
 
@@ -38,7 +39,7 @@ def maak_verbruiksreeks(ruwe_data: pd.DataFrame, tijdzone: str) -> pd.Series:
     return reeks.tz_convert(tijdzone).sort_index().dropna()
 
 
-def laad_verbruik(pad: Path, tijdzone: str) -> pd.Series:
+def lees_verbruik_csv(pad: Path, tijdzone: str) -> pd.Series:
     """Leest, controleert en ordent het gemeten verbruik per kwartier.
 
     Dit is de functie die de andere bestanden gebruiken. Ze voert de stappen
@@ -46,6 +47,54 @@ def laad_verbruik(pad: Path, tijdzone: str) -> pd.Series:
     """
     ruwe_data = VERBRUIK.validate(lees_ruwe_data(pad))
     return maak_verbruiksreeks(ruwe_data, tijdzone)
+
+
+def lees_onbalansprijzen(
+    pad: Path, tijdkolom: str, kolom_overschot: str, kolom_tekort: str
+) -> pd.DataFrame:
+    """Leest een prijsbestand van Elia, met een prijs voor overschot en voor tekort."""
+    ruwe_data = pd.read_csv(pad, sep=";", encoding="utf-8-sig", low_memory=False)
+    return pd.DataFrame(
+        {
+            "overschot": ruwe_data[kolom_overschot].to_numpy(),
+            "tekort": ruwe_data[kolom_tekort].to_numpy(),
+        },
+        index=pd.to_datetime(ruwe_data[tijdkolom], utc=True),
+    )
+
+
+def lees_dagvooruitprijzen(pad: Path) -> pd.Series:
+    """Leest de day-ahead prijs per uur en geeft elk kwartier de prijs van zijn uur."""
+    ruwe_data = pd.read_csv(pad)
+    per_uur = pd.Series(
+        ruwe_data["Price (EUR/MWhe)"].to_numpy(),
+        index=pd.to_datetime(ruwe_data["Datetime (UTC)"], utc=True),
+        name="dagvooruit",
+    )
+    return per_uur.sort_index().resample("15min").ffill()
+
+
+def lees_prijzen_csv(databestanden: dict, tijdzone: str) -> pd.DataFrame:
+    """Voegt alle prijzen samen: overschot, tekort en day-ahead, in euro per MWh."""
+    # Elia veranderde in mei 2024 van bestand. Sindsdien is er één prijs voor
+    # overschot en tekort, dus lezen we dezelfde kolom twee keer.
+    oud = lees_onbalansprijzen(
+        projectpad(databestanden["onbalansprijs_oud"]),
+        "DateTime",
+        "Positive imbalance price",
+        "Negative imbalance price",
+    )
+    nieuw = lees_onbalansprijzen(
+        projectpad(databestanden["onbalansprijs_nieuw"]),
+        "Datetime",
+        "Imbalance Price",
+        "Imbalance Price",
+    )
+    dagvooruit = lees_dagvooruitprijzen(projectpad(databestanden["dagvooruitprijs"]))
+    prijzen = pd.concat([oud, nieuw]).sort_index().join(dagvooruit, how="inner")
+    # staat een kwartier in beide bestanden, dan houden we het nieuwste
+    prijzen = prijzen[~prijzen.index.duplicated(keep="last")]
+    return prijzen.tz_convert(tijdzone)
 
 
 def begin_van_dag(dag: str | pd.Timestamp, tijdzone: str) -> pd.Timestamp:

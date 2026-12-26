@@ -10,16 +10,17 @@ resultaat.
 """
 
 import logging
-from pathlib import Path
 
 import pandas as pd
 
-from src.config import laad_config, projectpad, stel_logging_in
-from src.data import begin_van_dag, laad_verbruik
+from src import database
+from src.config import laad_config, stel_logging_in
+from src.data import begin_van_dag
 from src.kenmerken import maak_kenmerken
 from src.model import GetraindModel, maak_regressor
 from src.predict import voorspel_dag
 from src.train import kies_aantal_bomen, volgende_dag
+from src.vullen import open_database
 
 logger = logging.getLogger(__name__)
 
@@ -116,36 +117,19 @@ def bereken_historiek(
     return pd.concat(weken)
 
 
-def bewaar_historiek(historiek: pd.DataFrame, pad: Path) -> None:
-    """Schrijft de historiek weg als gecomprimeerde csv, met tijdstippen in UTC."""
-    pad.parent.mkdir(parents=True, exist_ok=True)
-    historiek.tz_convert("UTC").to_csv(pad, index_label="kwartier")
-
-
-def laad_historiek(pad: Path, tijdzone: str) -> pd.DataFrame:
-    """Leest de historiek terug, met de kwartieren in Belgische tijd als index."""
-    if not pad.exists():
-        raise FileNotFoundError(
-            f"Er is nog geen historiek: {pad}. Voer eerst uit: python -m src.historiek"
-        )
-    historiek = pd.read_csv(pad, index_col="kwartier")
-    historiek.index = pd.to_datetime(historiek.index, utc=True).tz_convert(tijdzone)
-    return historiek
-
-
 def main() -> None:
     """Berekent de historiek tot en met de dag na de laatste meting."""
     stel_logging_in()
     config = laad_config()
     tijdzone = config["data"]["tijdzone"]
 
-    verbruik = laad_verbruik(projectpad(config["data"]["verbruik"]), tijdzone)
+    engine = open_database(config)
+    verbruik = database.laad_verbruik(engine, tijdzone)
     begin = begin_van_dag(config["historiek"]["begin"], tijdzone)
     historiek = bereken_historiek(verbruik, begin, volgende_dag(verbruik), config)
 
-    pad = projectpad(config["data"]["historiek"])
-    bewaar_historiek(historiek, pad)
-    logger.info("Historiek bewaard in %s: %d kwartieren", pad, len(historiek))
+    database.bewaar_historiek(engine, historiek)
+    logger.info("Historiek bewaard: %d kwartieren", len(historiek))
 
 
 # enkel uitvoeren als je dit bestand start, niet als een ander bestand het importeert

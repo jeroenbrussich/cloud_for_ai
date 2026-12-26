@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from src.historiek import bewaar_historiek, laad_historiek, verdeel_in_weken
+from src.historiek import verdeel_in_weken
 from src.predict import voorspel_dag
 
 TIJDZONE = "Europe/Brussels"
@@ -38,19 +38,3 @@ def test_naspelen_geeft_hetzelfde_als_het_gewone_programma(
 
     assert nagespeeld.index.equals(gewoon.index)
     assert nagespeeld.to_numpy() == pytest.approx(gewoon.to_numpy(), rel=0.1)
-
-
-def test_bewaarde_historiek_blijft_gelijk(historiek, tmp_path):
-    pad = tmp_path / "map" / "historiek.csv.gz"
-
-    bewaar_historiek(historiek, pad)
-    geladen = laad_historiek(pad, TIJDZONE)
-
-    pd.testing.assert_frame_equal(
-        historiek, geladen, check_freq=False, check_names=False, check_dtype=False
-    )
-
-
-def test_ontbrekende_historiek_geeft_duidelijke_fout(tmp_path):
-    with pytest.raises(FileNotFoundError, match="src.historiek"):
-        laad_historiek(tmp_path / "bestaat_niet.csv.gz", TIJDZONE)

@@ -14,10 +14,12 @@ import logging
 
 import pandas as pd
 
+from src import database
 from src.config import laad_config, projectpad, stel_logging_in
-from src.data import begin_van_dag, laad_verbruik
+from src.data import begin_van_dag
 from src.kenmerken import maak_kenmerken
 from src.model import GetraindModel, bewaar_model, maak_regressor
+from src.vullen import open_database
 
 # elk bestand heeft een eigen logger, zodat je in de log ziet waar iets gebeurde
 logger = logging.getLogger(__name__)
@@ -128,7 +130,7 @@ def lees_argumenten() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Traint het model op het bestand van Elia en schrijft het weg.
+    """Traint het model op de metingen uit de database en schrijft het weg.
 
     Hier gebeurt alles wat met bestanden en de opdrachtregel te maken heeft. De
     functies hierboven krijgen hun data als argument, zodat we ze kunnen testen
@@ -139,7 +141,7 @@ def main() -> None:
     config = laad_config()
     tijdzone = config["data"]["tijdzone"]
 
-    verbruik = laad_verbruik(projectpad(config["data"]["verbruik"]), tijdzone)
+    verbruik = database.laad_verbruik(open_database(config), tijdzone)
     eerste_dag = (
         begin_van_dag(argumenten.dag, tijdzone)
         if argumenten.dag

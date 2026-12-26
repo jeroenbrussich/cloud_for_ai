@@ -16,8 +16,9 @@ from enum import StrEnum
 
 import pandas as pd
 
+from src import database
 from src.config import laad_config, projectpad, stel_logging_in
-from src.data import begin_van_dag, laad_verbruik, verbruik_gekend_voor
+from src.data import begin_van_dag, verbruik_gekend_voor
 from src.kenmerken import (
     UREN_PER_WEEK,
     kwartieren_van_dag,
@@ -25,6 +26,7 @@ from src.kenmerken import (
     verbruik_eerder,
 )
 from src.model import GetraindModel, laad_model
+from src.vullen import open_database
 
 logger = logging.getLogger(__name__)
 
@@ -136,7 +138,7 @@ def main() -> None:
     tijdzone = config["data"]["tijdzone"]
 
     model = laad_model(projectpad(config["model"]["pad"]))
-    verbruik = laad_verbruik(projectpad(config["data"]["verbruik"]), tijdzone)
+    verbruik = database.laad_verbruik(open_database(config), tijdzone)
     voorspelling = voorspel_dag(
         model, verbruik, begin_van_dag(argumenten.dag, tijdzone), config
     )

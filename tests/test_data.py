@@ -2,7 +2,7 @@ import pandas as pd
 import pandera.errors
 import pytest
 
-from src.data import begin_van_dag, laad_verbruik, verbruik_gekend_voor
+from src.data import begin_van_dag, lees_verbruik_csv, verbruik_gekend_voor
 
 TIJDZONE = "Europe/Brussels"
 KOP = "Datetime;Resolution code;Total Load\n"
@@ -26,7 +26,7 @@ def test_data_wordt_gesorteerd_en_lege_metingen_vallen_weg(schrijf_csv):
         + "2026-01-01T00:00:00+01:00;PT15M;9000.0\n"
     )
 
-    reeks = laad_verbruik(pad, TIJDZONE)
+    reeks = lees_verbruik_csv(pad, TIJDZONE)
 
     assert reeks.tolist() == [9000.0, 9100.0]
     assert reeks.index[0] == pd.Timestamp("2026-01-01", tz=TIJDZONE)
@@ -37,19 +37,19 @@ def test_onmogelijk_verbruik_wordt_geweigerd(schrijf_csv, waarde):
     pad = schrijf_csv(KOP + f"2026-01-01T00:00:00+01:00;PT15M;{waarde}\n")
 
     with pytest.raises(pandera.errors.SchemaError):
-        laad_verbruik(pad, TIJDZONE)
+        lees_verbruik_csv(pad, TIJDZONE)
 
 
 def test_hernoemde_kolom_wordt_geweigerd(schrijf_csv):
     pad = schrijf_csv("Datetime;Load\n2026-01-01T00:00:00+01:00;9000.0\n")
 
     with pytest.raises(ValueError, match="Total Load"):
-        laad_verbruik(pad, TIJDZONE)
+        lees_verbruik_csv(pad, TIJDZONE)
 
 
 def test_ontbrekend_bestand_geeft_duidelijke_fout(tmp_path):
     with pytest.raises(FileNotFoundError, match="verbruiksbestand"):
-        laad_verbruik(tmp_path / "bestaat_niet.csv", TIJDZONE)
+        lees_verbruik_csv(tmp_path / "bestaat_niet.csv", TIJDZONE)
 
 
 def test_enkel_metingen_van_voor_acht_uur_zijn_gekend(verbruik):

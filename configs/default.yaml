@@ -1,4 +1,5 @@
 data:
+  database: data/verbruik.db # SQLite; wordt de eerste keer gevuld uit de bestanden hieronder
   verbruik: data/raw/elia_verbruik_2015_heden.csv
   tijdzone: Europe/Brussels
   onbalansprijs_oud: data/raw/elia_onbalansprijs_2015_2024-05.csv
