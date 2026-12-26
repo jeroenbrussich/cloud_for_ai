@@ -108,6 +108,12 @@ function beschrijfOnbalanskost(euro) {
   return `€ ${GETAL.format(Math.abs(euro))} ${euro >= 0 ? "meer" : "minder"}`;
 }
 
+// De CSS-klasse bij het bedrag: meer betaald kleurt rood, minder betaald groen.
+function kleurOnbalanskost(euro) {
+  if (euro === null) return "";
+  return euro >= 0 ? "meer" : "minder";
+}
+
 function tekenCijfers() {
   const { mape, onbalanskost, methode, model_getraind_tot: getraindTot, kwartieren } = toestand.dagdata;
   const som = kwartieren.reduce((totaal, kwartier) => totaal + kwartier.voorspeld, 0);
@@ -125,6 +131,7 @@ function tekenCijfers() {
       const inhoud = document.createElement("dd");
       titel.textContent = naam;
       inhoud.textContent = waarde;
+      if (naam === "Onbalanskost") inhoud.className = kleurOnbalanskost(onbalanskost);
       blok.append(titel, inhoud);
       return blok;
     }),

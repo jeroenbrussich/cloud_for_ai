@@ -52,7 +52,7 @@ class Kwartier(BaseModel):
 
     begin: datetime  # met tijdzone, zodat er bij het winteruur geen verwarring is
     verbruik_belgie: float
-    aankoop_leverancier: float
+    verbruik_leverancier: float
 
 
 class Antwoord(BaseModel):
@@ -130,14 +130,14 @@ app.mount("/static", StaticFiles(directory=WEBMAP), name="static")
 def maak_kwartieren(voorspelling: Dagvoorspelling, aandeel: float) -> list[Kwartier]:
     """Zet de voorspelling om naar het formaat van het antwoord.
 
-    De voorspelling geldt voor heel België. De leverancier koopt daar zijn aandeel
-    van, 5 % volgens de config.
+    De voorspelling geldt voor heel België. De klanten van de leverancier verbruiken
+    daar een deel van, 5 % volgens de config.
     """
     return [
         Kwartier(
             begin=begin,
             verbruik_belgie=round(float(waarde), 1),
-            aankoop_leverancier=round(float(waarde) * aandeel, 2),
+            verbruik_leverancier=round(float(waarde) * aandeel, 2),
         )
         for begin, waarde in voorspelling.verbruik.items()
     ]

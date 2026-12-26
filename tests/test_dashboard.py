@@ -49,7 +49,7 @@ def test_export_als_csv_is_leesbaar_voor_excel(client):
 
     regels = antwoord.content.decode("utf-8-sig").splitlines()
     assert "voorspelling_2025-01-10.csv" in antwoord.headers["content-disposition"]
-    assert regels[0] == "kwartier;voorspeld_mw;werkelijk_mw;aankoop_leverancier_mw"
+    assert regels[0] == "kwartier;voorspeld_mw;werkelijk_mw;verbruik_leverancier_mw"
     assert len(regels) == 97
     eerste_getal = regels[1].split(";")[1]
     assert len(eerste_getal.split(",")[1]) == 1

@@ -17,7 +17,7 @@ def test_voorspelling_geeft_96_kwartieren(client):
     assert len(inhoud["kwartieren"]) == 96
     eerste = inhoud["kwartieren"][0]
     assert eerste["begin"] == "2025-01-10T00:00:00+01:00"
-    assert eerste["aankoop_leverancier"] == pytest.approx(
+    assert eerste["verbruik_leverancier"] == pytest.approx(
         eerste["verbruik_belgie"] * 0.05, abs=0.01
     )
 

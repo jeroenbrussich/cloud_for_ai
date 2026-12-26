@@ -20,7 +20,7 @@ model:
 voorspelling:
   uur: 8 # de voorspelling gebruikt enkel metingen van vóór dit uur
   dagen_geldig: 7 # daarna hoort het model opnieuw getraind te zijn
-  aandeel: 0.05 # deel van het Belgische verbruik dat onze leverancier inkoopt
+  aandeel: 0.05 # deel van het Belgische verbruik dat de klanten van onze leverancier verbruiken
 
 historiek:
   begin: 2019-01-01 # eerste dag die we naspelen, zoals de testjaren in het notebook

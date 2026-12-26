@@ -33,7 +33,7 @@ class HistorischKwartier(BaseModel):
     begin: datetime
     voorspeld: float
     werkelijk: float | None  # leeg zolang er geen meting is
-    aankoop_leverancier: float
+    verbruik_leverancier: float
 
 
 class HistorischeDag(BaseModel):
@@ -117,7 +117,7 @@ def maak_historische_dag(
                 begin=begin,
                 voorspeld=rij.voorspeld,
                 werkelijk=leeg_of_getal(rij.werkelijk),
-                aankoop_leverancier=round(rij.voorspeld * aandeel, 2),
+                verbruik_leverancier=round(rij.voorspeld * aandeel, 2),
             )
             for begin, rij in zip(
                 kwartieren.index, kwartieren.itertuples(), strict=True
@@ -150,7 +150,7 @@ def maak_csv(historische_dag: HistorischeDag) -> str:
             "kwartier": kwartier.begin.isoformat(),
             "voorspeld_mw": kwartier.voorspeld,
             "werkelijk_mw": kwartier.werkelijk,
-            "aankoop_leverancier_mw": kwartier.aankoop_leverancier,
+            "verbruik_leverancier_mw": kwartier.verbruik_leverancier,
         }
         for kwartier in historische_dag.kwartieren
     )

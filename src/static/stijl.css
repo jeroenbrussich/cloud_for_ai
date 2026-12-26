@@ -8,6 +8,8 @@
   --rand: #e0e3e8;
   --voorspeld: #257de0;
   --werkelijk: #191919;
+  --meer: #b42318;
+  --minder: #1a7f37;
   --gekozen: #257de0;
   --gekozen-tekst: #ffffff;
 }
@@ -22,6 +24,8 @@
     --rand: #343943;
     --voorspeld: #5aa2f0;
     --werkelijk: #f0f1f3;
+    --meer: #f47b72;
+    --minder: #5fca7d;
     --gekozen: #5aa2f0;
     --gekozen-tekst: #14161a;
   }
@@ -81,6 +85,8 @@ button:disabled { opacity: 0.35; cursor: default; }
 .cijfers { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 16px 0; }
 .cijfers dt { font-size: 14px; color: var(--tekst-zacht); }
 .cijfers dd { margin: 0; font-size: 20px; font-weight: 600; }
+.cijfers .meer { color: var(--meer); }
+.cijfers .minder { color: var(--minder); }
 
 .legende { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; color: var(--tekst-zacht); }
 .lijn { display: inline-block; width: 18px; margin-right: 6px; vertical-align: middle; border-top: 2px solid; }

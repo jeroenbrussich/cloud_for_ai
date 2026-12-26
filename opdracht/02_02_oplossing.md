@@ -124,6 +124,11 @@ Dat komt volledig door 2022, het jaar van de energiecrisis: in de andere zes jar
 Speculeren is dus niet alleen onethisch, het biedt ook geen garantie op bijkomende winst.
 Daarom mikken we op evenwicht.
 
+**Ons model is de helft van het verhaal.**
+Wat de leverancier moet inkopen, hangt ook af van wat hij zelf opwekt, en die opwekking kan hij afstemmen op het geschatte verbruik.
+We voorspellen enkel het verbruik: voor een verwachting van zijn opwekking hebben we geen gegevens.
+De onbalanskost in dit rapport toont met andere woorden wat onze voorspellingsfout de leverancier kost als hij zelf geen energie opwekt.
+
 ## 6. Op weg naar deployment
 
 Het eindmodel is klein: het bestand is ongeveer 2 MB groot en een volledige dag voorspellen duurt minder dan een seconde.
