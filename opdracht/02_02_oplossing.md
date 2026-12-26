@@ -24,7 +24,7 @@ Die voorspelling week in de jaren 2019 tot en met 2025 gemiddeld 4,68 % af van h
 De leverancier betaalde daardoor gemiddeld € 1,78 miljoen per jaar meer dan bij een perfecte voorspelling.
 Op zijn vraag gingen we op zoek naar een model dat elke ochtend om 08:00 de 96 kwartieren van de volgende dag voorspelt en dat het beter doet dan het huidige model.
 De nieuwe voorspelmotor werkt met XGBoost, heeft over dezelfde jaren een gemiddelde MAPE van 2,97 % en zou de leverancier gemiddeld € 0,7 miljoen per jaar bespaard hebben.
-Het notebook `02_02_verkennen.ipynb` bevat de code, de grafieken en alle berekeningen.
+Het notebook `02_01_verkenning.ipynb` bevat de code, de grafieken en alle berekeningen.
 
 ## 2. Inzicht in de data
 
@@ -75,7 +75,7 @@ De afwijking in MW geldt voor heel België, de onbalanskost voor onze leverancie
 
 ## 4. Verbeteringen
 
-We probeerden XGBoost op vijf manieren te verfijnen:
+We probeerden XGBoost op zes manieren te verfijnen:
 
 - **De ideale marge** zorgt ervoor dat verbruik en voorspelling zo dicht mogelijk bij elkaar liggen.
   Die ideale marge vinden we door de optimale dekkingsgraad te bepalen.
@@ -90,6 +90,9 @@ We probeerden XGBoost op vijf manieren te verfijnen:
 - **De diepte en de leersnelheid van XGBoost afstellen** verlaagde de MAPE nog maar van 2,97 % naar 2,95 % en de afwijking van 276 naar 274 MW.
   Dit vraagt veel rekenwerk voor een minimale winst.
   We kiezen er bijgevolg voor deze optimalisatie niet over te nemen.
+- Voegen we **de schoolvakanties als extra kenmerk** toe, dan verandert de MAPE nauwelijks: van 2,97 % naar 2,96 %.
+  Een kenmerk voor enkel de kerstvakantie verlaagt de afwijking in die weken wel, van 387 naar 349 MW.
+  De onbalanskost daalt in geen van beide gevallen duidelijk, dus we nemen het niet op.
 - Voegen we **de temperatuur als extra kenmerk** toe, dan daalt de MAPE van 2,97 % naar 2,70 % en de afwijking van 276 naar 250 MW.
   Omdat we geen temperatuurvoorspellingen vonden, hebben we hiervoor werkelijk gemeten temperaturen^4^ gebruikt.
   Dit maakt de uitkomst natuurlijk te gunstig en bijgevolg hebben we deze bijkomende stap niet opgenomen in het uiteindelijke model.
@@ -147,7 +150,7 @@ Claude is een generatief taalmodel, gebruikt als chatassistent met toegang tot P
 
 - Code schrijven en testen.
     - Waarom: sneller verschillende modellen en grafieken kunnen proberen.
-    - Hoe: Claude stelde cellen voor, ik voerde ze uit in mijn notebook en vroeg uitleg of aanpassingen.
+    - Hoe: Claude stelde cellen voor of voegde ze zelf toe aan mijn notebook, ik voerde ze uit en vroeg uitleg of aanpassingen.
 - Tekstvoorstellen voor het notebook en een eerste versie van dit rapport.
     - Waarom: duidelijk uitleggen wat de cijfers betekenen.
     - Hoe: ik bepaalde de opbouw, stelde vragen bij onduidelijke zinnen en liet ze herschrijven.
