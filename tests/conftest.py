@@ -53,7 +53,11 @@ def historiek(verbruik, config) -> pd.DataFrame:
 @pytest.fixture
 def client(monkeypatch, tmp_path, model, verbruik, historiek, config):
     """Een client voor de API, met een tijdelijke database vol kunstmatige data."""
-    testconfig = config | {"data": config["data"] | {"database": tmp_path / "test.db"}}
+    testconfig = config | {
+        "data": config["data"] | {"database": tmp_path / "test.db"},
+        # in de tests geen dagtaak: die zou echt gegevens gaan ophalen
+        "dagtaak": config["dagtaak"] | {"actief": False},
+    }
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
     engine = database.maak_engine(database.database_url(testconfig))

@@ -10,12 +10,14 @@ en het resultaat naar JSON. De documentatie staat automatisch op /docs, en het
 dashboard op het hoofdadres.
 """
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime
 from pathlib import Path
 
+import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -23,9 +25,11 @@ from pydantic import BaseModel
 
 from src import database
 from src.config import laad_config, projectpad, stel_logging_in
+from src.dagtaak import begin_van_modelweek, doeldag, model_voor_week
 from src.dashboard import router
 from src.data import begin_van_dag
 from src.model import laad_model
+from src.planner import plan_dagtaak
 from src.predict import (
     DagAlGekendError,
     Dagvoorspelling,
@@ -68,26 +72,54 @@ class Gezondheid(BaseModel):
     laatste_meting: datetime
 
 
-@asynccontextmanager
-async def levensduur(app: FastAPI) -> AsyncIterator[None]:
-    """Laadt het model en alle gegevens één keer, bij het opstarten.
+def zorg_voor_model(config: dict) -> None:
+    """Traint een model als er nog geen is, bijvoorbeeld bij de allereerste start."""
+    if projectpad(config["model"]["pad"]).exists():
+        return
+    tijdzone = config["data"]["tijdzone"]
+    verbruik = database.laad_verbruik(open_database(config), tijdzone)
+    dag = doeldag(pd.Timestamp.now(tz=tijdzone), config["dagtaak"]["om"])
+    model_voor_week(verbruik, begin_van_modelweek(dag), config)
 
-    Bij elk verzoek opnieuw laden zou elk antwoord vertragen. Het gevolg is wel
-    dat je de server moet herstarten om een nieuw model te gebruiken.
+
+def laad_gegevens(app: FastAPI) -> None:
+    """Leest het model en alle gegevens in het geheugen van de toepassing.
+
+    Bij elk verzoek opnieuw lezen zou elk antwoord vertragen. We doen het daarom
+    bij het opstarten en na elke dagtaak.
     """
-    stel_logging_in()
-    config = laad_config()
-    # app.state is het geheugen van de toepassing: elk verzoek kan eraan
-    app.state.config = config
-    app.state.model = laad_model(projectpad(config["model"]["pad"]))
+    config = app.state.config
     engine = open_database(config)
     tijdzone = config["data"]["tijdzone"]
+    # app.state is het geheugen van de toepassing: elk verzoek kan eraan
+    app.state.model = laad_model(projectpad(config["model"]["pad"]))
     app.state.verbruik = database.laad_verbruik(engine, tijdzone)
     app.state.historiek = database.laad_historiek(engine, tijdzone)
     app.state.onbalanskost = database.laad_onbalanskost(engine)
     logger.info("Model en gegevens geladen")
+
+
+@asynccontextmanager
+async def levensduur(app: FastAPI) -> AsyncIterator[None]:
+    """Wat er gebeurt bij het starten en het stoppen van de server."""
+    stel_logging_in()
+    config = laad_config()
+    app.state.config = config
+    actief = config["dagtaak"]["actief"]
+    if actief:
+        zorg_voor_model(config)
+    laad_gegevens(app)
+
+    planner = None
+    if actief:
+        # loopt op de achtergrond: de server antwoordt al terwijl er ingehaald wordt
+        planner = asyncio.create_task(plan_dagtaak(config, lambda: laad_gegevens(app)))
     # tot hier gebeurt het vóór de start; bij yield begint de server te antwoorden
     yield
+    if planner:
+        planner.cancel()
+        with suppress(asyncio.CancelledError):
+            await planner
 
 
 app = FastAPI(title="Voorspelling elektriciteitsverbruik", lifespan=levensduur)

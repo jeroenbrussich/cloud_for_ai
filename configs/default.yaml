@@ -30,3 +30,9 @@ ophalen:
   ember: https://files.ember-energy.org/public-downloads/price/outputs/european_wholesale_electricity_price_data_hourly.zip
   overlap_dagen: 7 # zo veel dagen halen we opnieuw op, voor verbeterde cijfers
   wachttijd: 60 # seconden wachten op een antwoord
+
+dagtaak:
+  actief: true # de toepassing voert de dagtaak zelf uit
+  om: "08:45" # een kwartier voor de werkdag begint
+  opnieuw_na_minuten: 15 # als de metingen er nog niet allemaal zijn
+  opnieuw_tot: "12:00" # daarna sluit de day-ahead markt

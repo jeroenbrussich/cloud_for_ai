@@ -14,6 +14,7 @@ We bewaren het resultaat per dag in de database.
 import logging
 
 import pandas as pd
+from sqlalchemy import Engine
 
 from src import database
 from src.config import laad_config, stel_logging_in
@@ -52,13 +53,9 @@ def tel_op_per_dag(kost: pd.Series) -> pd.Series:
     return per_dag.dropna().round(2).rename("euro")
 
 
-def main() -> None:
-    """Berekent de onbalanskost voor alle dagen in de historiek."""
-    stel_logging_in()
-    config = laad_config()
+def werk_onbalanskost_bij(engine: Engine, config: dict) -> None:
+    """Berekent de onbalanskost voor alle dagen in de historiek en bewaart ze."""
     tijdzone = config["data"]["tijdzone"]
-    engine = open_database(config)
-
     historiek = database.laad_historiek(engine, tijdzone)
     verbruik = database.laad_verbruik(engine, tijdzone)
     prijzen = database.laad_prijzen(engine, tijdzone)
@@ -69,6 +66,13 @@ def main() -> None:
     kost_per_dag = tel_op_per_dag(kost)
     database.bewaar_onbalanskost(engine, kost_per_dag)
     logger.info("Onbalanskost bewaard: %d dagen", len(kost_per_dag))
+
+
+def main() -> None:
+    """Berekent de onbalanskost voor alle dagen in de historiek."""
+    stel_logging_in()
+    config = laad_config()
+    werk_onbalanskost_bij(open_database(config), config)
 
 
 # enkel uitvoeren als je dit bestand start, niet als een ander bestand het importeert
