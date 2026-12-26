@@ -32,13 +32,12 @@ docker build -t verbruiksvoorspelling .
 
 docker run --name verbruik -p 8000:8000 \
   -v verbruik-opslag:/app/opslag \
-  -v verbruik-models:/app/models \
   verbruiksvoorspelling
 ```
 
 Open daarna <http://localhost:8000>.
 De eerste start duurt langer, omdat de database gevuld en een model getraind wordt.
-Database en model blijven bewaard in de twee volumes.
+Database en model blijven bewaard in het volume.
 
 Stoppen doe je met `docker stop verbruik`, opnieuw starten met `docker start -a verbruik`.
 
@@ -138,7 +137,6 @@ GitHub Actions voert beide controles uit bij elke push.
 | `tests/`    | De testen                                         |
 | `configs/`  | De instellingen                                   |
 | `data/`     | De ruwe en verwerkte CSV-bestanden                |
-| `models/`   | Het getrainde model (niet in git)                 |
 | `opdracht/` | Projectvoorstel, notebook en rapporten            |
 
 ## Beperkingen

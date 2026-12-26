@@ -1,4 +1,4 @@
-"""De dagtaak testen, zonder internet en met een model in een tijdelijke map."""
+"""De dagtaak testen, zonder internet en met een tijdelijke database."""
 
 import pandas as pd
 import pytest
@@ -15,12 +15,11 @@ def tijd(tekst: str) -> pd.Timestamp:
 
 @pytest.fixture
 def testconfig(monkeypatch, tmp_path, config):
-    """De gewone config, maar met een eigen database en model, en zonder ophalen."""
+    """De gewone config, maar met een eigen database en zonder ophalen."""
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(dagtaak, "haal_nieuwe_gegevens", lambda *argumenten: [])
     return config | {
         "data": config["data"] | {"database": tmp_path / "test.db"},
-        "model": config["model"] | {"pad": tmp_path / "model.joblib"},
     }
 
 

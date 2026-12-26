@@ -1,0 +1,7 @@
+# Instellingen voor ruff, de controle op de stijl van de code.
+[lint]
+select = ["E", "F", "W", "I", "N", "B", "UP", "SIM", "D1"]
+
+[lint.per-file-ignores]
+"tests/*" = ["D1"]
+"src/__init__.py" = ["D1"]

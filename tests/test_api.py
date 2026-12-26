@@ -1,5 +1,7 @@
 import pytest
 
+from src import api
+
 
 def test_health(client):
     antwoord = client.get("/health")
@@ -28,3 +30,24 @@ def test_voorspelling_geeft_96_kwartieren(client):
 )
 def test_onbruikbare_dag_geeft_foutcode(client, dag, status):
     assert client.get(f"/voorspelling/{dag}").status_code == status
+
+
+def test_dagtaak_is_dicht_zonder_geheim(client, monkeypatch):
+    monkeypatch.delenv("CRON_SECRET", raising=False)
+
+    antwoord = client.get("/taken/dagtaak", headers={"Authorization": "Bearer None"})
+
+    assert antwoord.status_code == 401
+
+
+@pytest.mark.parametrize(("sleutel", "status"), [("geheim", 200), ("fout", 401)])
+def test_dagtaak_enkel_met_het_juiste_geheim(client, monkeypatch, sleutel, status):
+    monkeypatch.setenv("CRON_SECRET", "geheim")
+    # de echte dagtaak zou gegevens van het internet halen
+    monkeypatch.setattr(api, "voer_uit", lambda config: True)
+
+    antwoord = client.get(
+        "/taken/dagtaak", headers={"Authorization": f"Bearer {sleutel}"}
+    )
+
+    assert antwoord.status_code == status

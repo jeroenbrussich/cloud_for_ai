@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{data/**,opdracht/**,tests/**}"
+    }
+  },
+  "crons": [
+    { "path": "/taken/dagtaak", "schedule": "0 8 * * *" },
+    { "path": "/taken/dagtaak", "schedule": "0 9 * * *" }
+  ]
+}

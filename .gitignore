@@ -6,9 +6,11 @@ __pycache__/
 
 # macOS en geheimen
 .DS_Store
-.env
+.env*
+*.env
+env.*
+*.swp
+.swp
 
 # wordt door het programma zelf aangemaakt
-models/*
-!models/.gitkeep
 data/*.db

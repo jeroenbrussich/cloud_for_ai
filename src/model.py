@@ -1,15 +1,19 @@
 """Het model maken, bewaren en laden.
 
-Trainen en voorspellen zijn twee aparte programma's. Het modelbestand is de
+Trainen en voorspellen zijn twee aparte programma's. Het bewaarde model is de
 schakel ertussen: train.py schrijft het weg, predict.py en api.py lezen het in.
+Het staat in de database, omdat een platform als Vercel geen bestanden bewaart.
 """
 
 from dataclasses import dataclass
-from pathlib import Path
+from io import BytesIO
 
 import joblib
 import pandas as pd
+from sqlalchemy import Engine
 from xgboost import XGBRegressor
+
+from src import database
 
 
 # frozen=True: na het trainen kan niemand deze gegevens nog per ongeluk wijzigen
@@ -47,19 +51,19 @@ def maak_regressor(
     )
 
 
-def bewaar_model(model: GetraindModel, pad: Path) -> None:
-    """Schrijft het model weg en maakt de map aan als die nog niet bestaat.
-
-    Een vorig model op dezelfde plaats wordt overschreven.
-    """
-    pad.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, pad)
+def bewaar_model(model: GetraindModel, engine: Engine) -> None:
+    """Schrijft het model naar de database. Een vorig model wordt overschreven."""
+    buffer = BytesIO()  # een bestand in het geheugen
+    joblib.dump(model, buffer)
+    database.bewaar_modelbestand(engine, buffer.getvalue())
 
 
-def laad_model(pad: Path) -> GetraindModel:
+def laad_model(engine: Engine) -> GetraindModel:
     """Laadt een eerder getraind model."""
-    if not pad.exists():
+    inhoud = database.laad_modelbestand(engine)
+    if inhoud is None:
         raise FileNotFoundError(
-            f"Er is nog geen model: {pad}. Voer eerst uit: python -m src.train"
+            "Er is nog geen model. Voer eerst uit: python -m src.train"
         )
-    return joblib.load(pad)
+    # joblib voert bij het laden code uit: enkel een eigen database vertrouwen
+    return joblib.load(BytesIO(inhoud))

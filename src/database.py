@@ -17,6 +17,7 @@ from sqlalchemy import (
     DateTime,
     Engine,
     Float,
+    LargeBinary,
     MetaData,
     String,
     Table,
@@ -66,6 +67,15 @@ ONBALANSKOST = Table(
     Column("euro", Float, nullable=False),
 )
 
+# het getrainde model, als bytes. Er is er altijd hoogstens één.
+MODEL = Table(
+    "model",
+    METADATA,
+    Column("naam", String(20), primary_key=True),
+    Column("inhoud", LargeBinary, nullable=False),
+)
+MODELNAAM = "verbruik"
+
 
 def database_url(config: dict) -> str:
     """Het adres van de database.
@@ -79,7 +89,9 @@ def database_url(config: dict) -> str:
 
 def maak_engine(url: str) -> Engine:
     """Opent de database en maakt de tabellen die nog niet bestaan."""
-    engine = create_engine(url)
+    # pool_pre_ping: een databank in de cloud verbreekt stille verbindingen. We testen
+    # daarom eerst of de verbinding nog leeft.
+    engine = create_engine(url, pool_pre_ping=True)
     METADATA.create_all(engine)
     return engine
 
@@ -177,3 +189,15 @@ def bewaar_onbalanskost(engine: Engine, kost_per_dag: pd.Series) -> None:
     bewaar(
         engine, ONBALANSKOST, kost_per_dag.rename_axis("dag").reset_index(name="euro")
     )
+
+
+def bewaar_modelbestand(engine: Engine, inhoud: bytes) -> None:
+    """Bewaart het model en vervangt het vorige."""
+    bewaar(engine, MODEL, pd.DataFrame({"naam": [MODELNAAM], "inhoud": [inhoud]}))
+
+
+def laad_modelbestand(engine: Engine) -> bytes | None:
+    """Het bewaarde model, of None als er nog geen is."""
+    vraag = select(MODEL.c.inhoud).where(MODEL.c.naam == MODELNAAM)
+    with engine.connect() as verbinding:
+        return verbinding.scalar(vraag)

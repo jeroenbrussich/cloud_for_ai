@@ -3,7 +3,11 @@
 **/.DS_Store
 .venv
 .git
-.env
+.env*
+*.env
+env.*
+*.swp
+.swp
 data/*.db
 data/raw/.vscode
 data/raw/kmi_temp_belgie.csv

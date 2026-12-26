@@ -8,10 +8,15 @@ terug. Python of het modelbestand heeft hij daarvoor niet nodig.
 Dit bestand rekent zelf niets uit. Het vertaalt een verzoek naar voorspel_dag()
 en het resultaat naar JSON. De documentatie staat automatisch op /docs, en het
 dashboard op het hoofdadres.
+
+Op Vercel blijft de toepassing niet draaien. Daar start een cronjob de dagtaak
+via /taken/dagtaak, in plaats van planner.py.
 """
 
 import asyncio
+import hmac
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from datetime import date, datetime
@@ -24,8 +29,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from src import database
-from src.config import laad_config, projectpad, stel_logging_in
-from src.dagtaak import begin_van_modelweek, doeldag, model_voor_week
+from src.config import laad_config, stel_logging_in
+from src.dagtaak import begin_van_modelweek, doeldag, model_voor_week, voer_uit
 from src.dashboard import router
 from src.data import begin_van_dag
 from src.model import laad_model
@@ -74,12 +79,13 @@ class Gezondheid(BaseModel):
 
 def zorg_voor_model(config: dict) -> None:
     """Traint een model als er nog geen is, bijvoorbeeld bij de allereerste start."""
-    if projectpad(config["model"]["pad"]).exists():
+    engine = open_database(config)
+    if database.laad_modelbestand(engine) is not None:
         return
     tijdzone = config["data"]["tijdzone"]
-    verbruik = database.laad_verbruik(open_database(config), tijdzone)
+    verbruik = database.laad_verbruik(engine, tijdzone)
     dag = doeldag(pd.Timestamp.now(tz=tijdzone), config["dagtaak"]["om"])
-    model_voor_week(verbruik, begin_van_modelweek(dag), config)
+    model_voor_week(engine, verbruik, begin_van_modelweek(dag), config)
 
 
 def laad_gegevens(app: FastAPI) -> None:
@@ -92,7 +98,7 @@ def laad_gegevens(app: FastAPI) -> None:
     engine = open_database(config)
     tijdzone = config["data"]["tijdzone"]
     # app.state is het geheugen van de toepassing: elk verzoek kan eraan
-    app.state.model = laad_model(projectpad(config["model"]["pad"]))
+    app.state.model = laad_model(engine)
     app.state.verbruik = database.laad_verbruik(engine, tijdzone)
     app.state.historiek = database.laad_historiek(engine, tijdzone)
     app.state.onbalanskost = database.laad_onbalanskost(engine)
@@ -105,7 +111,8 @@ async def levensduur(app: FastAPI) -> AsyncIterator[None]:
     stel_logging_in()
     config = laad_config()
     app.state.config = config
-    actief = config["dagtaak"]["actief"]
+    # Vercel zet zelf de variabele VERCEL. Daar doet de cronjob het werk.
+    actief = config["dagtaak"]["actief"] and not os.environ.get("VERCEL")
     if actief:
         zorg_voor_model(config)
     laad_gegevens(app)
@@ -147,6 +154,26 @@ def maak_kwartieren(voorspelling: Dagvoorspelling, aandeel: float) -> list[Kwart
 def dashboard() -> FileResponse:
     """Toont het dashboard."""
     return FileResponse(WEBMAP / "index.html")
+
+
+@app.get("/taken/dagtaak", include_in_schema=False)
+def taken_dagtaak(request: Request) -> dict[str, bool]:
+    """Voert de dagtaak uit, voor de cronjob van Vercel.
+
+    Enkel wie CRON_SECRET kent, mag dit. Is die variabele niet ingesteld, zoals
+    op je eigen computer, dan staat dit endpoint dicht.
+    """
+    geheim = os.environ.get("CRON_SECRET")
+    gekregen = request.headers.get("authorization", "")
+    # compare_digest verraadt niet via de duur hoeveel tekens al juist waren
+    if not geheim or not hmac.compare_digest(
+        gekregen.encode(), f"Bearer {geheim}".encode()
+    ):
+        raise HTTPException(status_code=401, detail="Niet toegelaten")
+
+    gelukt = voer_uit(request.app.state.config)
+    laad_gegevens(request.app)
+    return {"gelukt": gelukt}
 
 
 @app.get("/health")

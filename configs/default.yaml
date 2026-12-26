@@ -9,7 +9,6 @@ data:
   onbalanskost: data/processed/onbalanskost.csv # per dag, voor het dashboard
 
 model:
-  pad: models/model.joblib
   diepte: 6
   leersnelheid: 0.1
   max_bomen: 1500

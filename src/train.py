@@ -15,7 +15,7 @@ import logging
 import pandas as pd
 
 from src import database
-from src.config import laad_config, projectpad, stel_logging_in
+from src.config import laad_config, stel_logging_in
 from src.data import begin_van_dag
 from src.kenmerken import maak_kenmerken
 from src.model import GetraindModel, bewaar_model, maak_regressor
@@ -130,9 +130,9 @@ def lees_argumenten() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Traint het model op de metingen uit de database en schrijft het weg.
+    """Traint het model op de metingen uit de database en bewaart het daar.
 
-    Hier gebeurt alles wat met bestanden en de opdrachtregel te maken heeft. De
+    Hier gebeurt alles wat met de database en de opdrachtregel te maken heeft. De
     functies hierboven krijgen hun data als argument, zodat we ze kunnen testen
     zonder het Elia-bestand.
     """
@@ -141,18 +141,17 @@ def main() -> None:
     config = laad_config()
     tijdzone = config["data"]["tijdzone"]
 
-    verbruik = database.laad_verbruik(open_database(config), tijdzone)
+    engine = open_database(config)
+    verbruik = database.laad_verbruik(engine, tijdzone)
     eerste_dag = (
         begin_van_dag(argumenten.dag, tijdzone)
         if argumenten.dag
         else volgende_dag(verbruik)
     )
     model = train_model(verbruik, eerste_dag, config)
-    pad = projectpad(config["model"]["pad"])
-    bewaar_model(model, pad)
+    bewaar_model(model, engine)
     logger.info(
-        "Model bewaard in %s: getraind tot en met %s, %d bomen, MAPE %.2f %%",
-        pad,
+        "Model bewaard: getraind tot en met %s, %d bomen, MAPE %.2f %%",
         model.getraind_tot.date(),
         model.aantal_bomen,
         model.controle_mape,

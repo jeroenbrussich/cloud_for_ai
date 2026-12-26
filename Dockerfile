@@ -17,11 +17,11 @@ COPY data/raw/ data/raw/
 COPY data/processed/ data/processed/
 
 # De toepassing draait als gewone gebruiker, niet als beheerder (root).
-# Enkel in opslag/ en models/ mag ze schrijven.
+# Enkel in opslag/ mag ze schrijven.
 # Op de computer kunnen de bestanden enkel voor de eigenaar leesbaar zijn.
 # a+rX: iedereen mag de bestanden lezen en de mappen openen.
 RUN chmod -R a+rX /app \
-    && useradd --create-home app && mkdir opslag models && chown app opslag models
+    && useradd --create-home app && mkdir opslag && chown app opslag
 USER app
 
 # De database komt in opslag/, apart van de csv-bestanden in data/.

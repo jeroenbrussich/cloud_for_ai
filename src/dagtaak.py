@@ -20,7 +20,7 @@ import pandas as pd
 from sqlalchemy import Engine
 
 from src import database
-from src.config import laad_config, projectpad, stel_logging_in
+from src.config import laad_config, stel_logging_in
 from src.historiek import verdeel_in_weken, voorspel_week
 from src.model import GetraindModel, bewaar_model, laad_model
 from src.onbalans import werk_onbalanskost_bij
@@ -67,11 +67,11 @@ def eerste_te_voorspellen_dag(historiek: pd.DataFrame) -> pd.Timestamp:
 
 
 def model_voor_week(
-    verbruik: pd.Series, week_begin: pd.Timestamp, config: dict
+    engine: Engine, verbruik: pd.Series, week_begin: pd.Timestamp, config: dict
 ) -> GetraindModel:
     """Het model van een week. Is dat er nog niet, dan trainen en bewaren we het."""
-    pad = projectpad(config["model"]["pad"])
-    vorig = laad_model(pad) if pad.exists() else None
+    heeft_model = database.laad_modelbestand(engine) is not None
+    vorig = laad_model(engine) if heeft_model else None
     # een model voor deze week leerde uit alles tot twee dagen vóór de week
     if vorig and vorig.getraind_tot == week_begin - pd.DateOffset(days=2):
         return vorig
@@ -85,7 +85,7 @@ def model_voor_week(
             raise
         logger.exception("Geen nieuw model, we houden het vorige")
         return vorig
-    bewaar_model(model, pad)
+    bewaar_model(model, engine)
     return model
 
 
@@ -95,7 +95,8 @@ def vul_historiek_aan(
     """Voorspelt de ontbrekende dagen tot en met `tot`, week per week."""
     historiek = database.laad_historiek(engine, config["data"]["tijdzone"])
     for dagen in verdeel_in_weken(eerste_te_voorspellen_dag(historiek), tot):
-        model = model_voor_week(verbruik, begin_van_modelweek(dagen[0]), config)
+        week_begin = begin_van_modelweek(dagen[0])
+        model = model_voor_week(engine, verbruik, week_begin, config)
         try:
             nieuw = voorspel_week(model, verbruik, dagen, config)
         except OnvoldoendeDataError as fout:

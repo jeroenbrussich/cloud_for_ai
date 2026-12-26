@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src import database
 from src.kenmerken import kwartieren_van_dag, maak_kenmerken
 from src.model import bewaar_model, laad_model
 from src.train import controleer_kwaliteit, selecteer_trainingsdata, train_model
@@ -27,10 +28,10 @@ def test_zelfde_data_geeft_zelfde_model(model, verbruik, eerste_dag, config):
 
 def test_bewaard_model_voorspelt_hetzelfde(model, verbruik, eerste_dag, tmp_path):
     kenmerken = maak_kenmerken(verbruik, kwartieren_van_dag(eerste_dag), uur=8)
-    pad = tmp_path / "map" / "model.joblib"
+    engine = database.maak_engine(f"sqlite:///{tmp_path / 'test.db'}")
 
-    bewaar_model(model, pad)
-    geladen = laad_model(pad)
+    bewaar_model(model, engine)
+    geladen = laad_model(engine)
 
     assert geladen.getraind_tot == model.getraind_tot
     np.testing.assert_array_equal(
@@ -46,3 +47,10 @@ def test_te_zwak_model_wordt_geweigerd():
 def test_te_weinig_data_geeft_duidelijke_fout(verbruik, config):
     with pytest.raises(ValueError, match="Te weinig data"):
         train_model(verbruik, pd.Timestamp("2023-06-01", tz=verbruik.index.tz), config)
+
+
+def test_zonder_bewaard_model_duidelijke_fout(tmp_path):
+    engine = database.maak_engine(f"sqlite:///{tmp_path / 'test.db'}")
+
+    with pytest.raises(FileNotFoundError, match="nog geen model"):
+        laad_model(engine)
