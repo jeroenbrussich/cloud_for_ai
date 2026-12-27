@@ -56,6 +56,39 @@ uvicorn src.api:app
 ```
 
 Open daarna <http://localhost:8000>.
+De toepassing staat online op <https://cloud-for-ai.vercel.app>.
+
+## Online zetten
+
+Lokaal en in Docker bewaart de toepassing alles in SQLite.
+Online draait ze op Vercel en staat alles, ook het model, in een PostgreSQL-database bij Neon.
+
+Vercel houdt geen programma draaiende en bewaart geen bestanden.
+Daarom start een cronjob van Vercel de dagtaak via `/taken/dagtaak`.
+Die staat twee keer in `vercel.json`, zodat er een tweede poging is als de eerste mislukt.
+In de winter start ze tussen 09:00 en 10:00 en tussen 10:00 en 11:00 Belgische tijd, in de zomer telkens een uur later.
+
+Vercel heeft twee omgevingsvariabelen nodig:
+
+| Variabele      | Waarde                                                         |
+| :------------- | :------------------------------------------------------------- |
+| `DATABASE_URL` | De connection string van Neon                                  |
+| `CRON_SECRET`  | Een zelfgekozen geheim, zodat enkel Vercel de taak kan starten |
+
+Zelf opzetten doe je in deze volgorde:
+
+1. Maak een database aan bij Neon.
+2. Vul ze vanaf je eigen computer (deze regels werken in zsh, de standaard op een Mac):
+
+    ```bash
+    read -rs "DATABASE_URL?Connection string: " && export DATABASE_URL
+    python -m src.dagtaak
+    unset DATABASE_URL
+    ```
+
+3. Importeer de repository in Vercel, stel de twee variabelen in en klik op Deploy.
+
+Daarna zet elke `git push` de nieuwe versie vanzelf online.
 
 ## Endpoints
 
@@ -153,6 +186,7 @@ GitHub Actions voert beide controles uit bij elke push.
 | 1. Projectvoorstel | [opdracht/01_projectvoorstel.md](opdracht/01_projectvoorstel.md)   |
 | 2. Verkenning      | [opdracht/02_01_verkenning.ipynb](opdracht/02_01_verkenning.ipynb) |
 | 2. Oplossing       | [opdracht/02_02_oplossing.md](opdracht/02_02_oplossing.md)         |
+| 3. Deployment      | [opdracht/03_deployment.md](opdracht/03_deployment.md)             |
 
 ## Gegevens
 
