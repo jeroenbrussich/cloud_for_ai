@@ -72,7 +72,11 @@ def lees_dagvooruitprijzen(pad: Path | IO[bytes]) -> pd.Series:
         index=pd.to_datetime(ruwe_data["Datetime (UTC)"], utc=True),
         name="dagvooruit",
     )
-    return per_uur.sort_index().resample("15min").ffill()
+    per_uur = per_uur.sort_index()
+    # ook het laatste uur telt vier kwartieren; resample stopt bij het eerste
+    einde = per_uur.index.max() + pd.Timedelta(minutes=45)
+    kwartieren = pd.date_range(per_uur.index.min(), einde, freq="15min")
+    return per_uur.reindex(kwartieren, method="ffill")
 
 
 def lees_prijzen_csv(databestanden: dict, tijdzone: str) -> pd.DataFrame:

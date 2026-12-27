@@ -2,7 +2,12 @@ import pandas as pd
 import pandera.errors
 import pytest
 
-from src.data import begin_van_dag, lees_verbruik_csv, verbruik_gekend_voor
+from src.data import (
+    begin_van_dag,
+    lees_dagvooruitprijzen,
+    lees_verbruik_csv,
+    verbruik_gekend_voor,
+)
 
 TIJDZONE = "Europe/Brussels"
 KOP = "Datetime;Resolution code;Total Load\n"
@@ -58,3 +63,17 @@ def test_enkel_metingen_van_voor_acht_uur_zijn_gekend(verbruik):
     gekend = verbruik_gekend_voor(verbruik, dag, uur=8)
 
     assert gekend.index.max() == pd.Timestamp("2025-01-09 07:45", tz=TIJDZONE)
+
+
+def test_elk_uur_krijgt_vier_kwartieren_ook_het_laatste(tmp_path):
+    pad = tmp_path / "prijzen.csv"
+    pad.write_text(
+        "Datetime (UTC),Price (EUR/MWhe)\n"
+        "2026-01-01 00:00:00,50.0\n"
+        "2026-01-01 01:00:00,60.0\n",
+        encoding="utf-8",
+    )
+
+    prijzen = lees_dagvooruitprijzen(pad)
+
+    assert prijzen.tolist() == [50.0] * 4 + [60.0] * 4
