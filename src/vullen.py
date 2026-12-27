@@ -72,8 +72,9 @@ def main() -> None:
     """Maakt de database klaar."""
     stel_logging_in()
     config = laad_config()
-    open_database(config)
-    logger.info("Database klaar: %s", database.database_url(config))
+    engine = open_database(config)
+    # engine.url toont het wachtwoord als ***, zodat het niet in de logs komt
+    logger.info("Database klaar: %s", engine.url)
 
 
 # enkel uitvoeren als je dit bestand start, niet als een ander bestand het importeert
