@@ -104,7 +104,7 @@ function tekenKalender() {
 
 // "meer" en "minder" zijn duidelijker dan een minteken voor een bedrag.
 function beschrijfOnbalanskost(euro) {
-  if (euro === null) return "nog niet gekend";
+  if (euro === null) return "onbekend";
   return `€ ${GETAL.format(Math.abs(euro))} ${euro >= 0 ? "meer" : "minder"}`;
 }
 
@@ -117,11 +117,14 @@ function kleurOnbalanskost(euro) {
 function tekenCijfers() {
   const { mape, onbalanskost, methode, model_getraind_tot: getraindTot, kwartieren } = toestand.dagdata;
   const som = kwartieren.reduce((totaal, kwartier) => totaal + kwartier.voorspeld, 0);
+  const gemeten = kwartieren.every((kwartier) => kwartier.werkelijk !== null);
+  const somWerkelijk = kwartieren.reduce((totaal, kwartier) => totaal + kwartier.werkelijk, 0);
+  element("terugval").hidden = methode === "model";
   const cijfers = {
-    "Fout (MAPE)": mape === null ? "nog niet gekend" : `${PROCENT.format(mape)} %`,
+    "Fout (MAPE)": mape === null ? "onbekend" : `${PROCENT.format(mape)} %`,
     Onbalanskost: beschrijfOnbalanskost(onbalanskost),
     "Gemiddeld voorspeld": `${GETAL.format(som / kwartieren.length)} MW`,
-    Methode: methode === "model" ? "model" : "terugval: een week eerder",
+    "Gemiddeld werkelijk": gemeten ? `${GETAL.format(somWerkelijk / kwartieren.length)} MW` : "onbekend",
     "Model getraind tot en met": schrijfVoluit(getraindTot, { day: "numeric", month: "short", year: "numeric" }),
   };
   element("cijfers").replaceChildren(
